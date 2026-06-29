@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>BOUNCE CYBERPUNK — 100 STAGES</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#0a0a0f;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace}
+#gw{position:relative;width:390px;height:600px;overflow:hidden;border:2px solid #00FFFF;box-shadow:0 0 30px #00FFFF,0 0 60px #00FFFF44}
+canvas{display:block;width:390px;height:600px}
+.scr{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,10,.95);color:#00FFFF;font-family:'Orbitron',monospace;opacity:0;transition:opacity .3s;pointer-events:none}
+.scr.on{opacity:1;pointer-events:all}
+.ttl{font-size:50px;font-weight:900;color:#00FFFF;text-shadow:0 0 10px #00FFFF,0 0 30px #00FFFF,0 0 60px #00FFFF;letter-spacing:8px;animation:flk 4s infinite;margin-bottom:6px}
+.sub{font-size:10px;color:#00FFFF88;letter-spacing:4px;margin-bottom:36px}
+@keyframes flk{0%,19%,21%,23%,25%,54%,56%,100%{text-shadow:0 0 10px #00FFFF,0 0 30px #00FFFF,0 0 60px #00FFFF}20%,24%,55%{text-shadow:none;opacity:.8}}
+.mb{width:230px;padding:13px 16px;margin:7px 0;background:rgba(0,0,0,.6);border:2px solid #00FFFF;border-radius:6px;color:#00FFFF;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;box-shadow:0 0 10px #00FFFF33;transition:all .2s;text-align:center}
+.mb:hover{background:rgba(0,255,255,.12);box-shadow:0 0 20px #00FFFF}
+.mb.pk{border-color:#FF006E;color:#FF006E;box-shadow:0 0 10px #FF006E33}
+.mb.pk:hover{background:rgba(255,0,110,.12);box-shadow:0 0 20px #FF006E}
+.panel{background:rgba(0,0,10,.97);border:2px solid #00FFFF;box-shadow:0 0 24px #00FFFF44;border-radius:8px;padding:24px 20px;width:350px;max-height:520px;overflow-y:auto;position:relative}
+.panel h2{text-align:center;font-size:16px;font-weight:900;letter-spacing:4px;margin-bottom:20px;color:#00FFFF;text-shadow:0 0 8px #00FFFF}
+.xbtn{position:absolute;top:10px;right:14px;background:none;border:none;color:#00FFFF;font-size:20px;cursor:pointer;font-family:'Orbitron',monospace}
+.trow{display:flex;align-items:center;justify-content:space-between;margin:12px 0;color:#00FFFF;font-size:11px;letter-spacing:2px}
+.tog{width:48px;height:24px;background:#333;border-radius:12px;position:relative;cursor:pointer;border:1px solid #555;transition:background .2s;flex-shrink:0}
+.tog.on{background:#00FFFF;border-color:#00FFFF;box-shadow:0 0 8px #00FFFF}
+.tog::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s}
+.tog.on::after{left:27px}
+.crow{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.cdot{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.cdot.sel{border-color:#00FFFF;box-shadow:0 0 10px #00FFFF;transform:scale(1.2)}
+.sgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+.sc{aspect-ratio:1;border:1px solid #222;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;cursor:default;background:#0a0a0a;color:#333;position:relative}
+.sc.ul{border-color:#00FFFF;color:#00FFFF;cursor:pointer}
+.sc.ul:hover{background:rgba(0,255,255,.1);box-shadow:0 0 8px #00FFFF}
+.sc.cp{border-color:#39FF14;background:rgba(57,255,20,.12);color:#39FF14;cursor:pointer}
+.sc.cp::after{content:'✓';position:absolute;font-size:6px;bottom:1px;right:2px;color:#39FF14}
+#hud{position:absolute;top:0;left:0;width:100%;height:50px;background:rgba(0,0,0,.85);border-bottom:1px solid #00FFFF;display:none;align-items:center;justify-content:space-between;padding:0 10px;z-index:20;box-shadow:0 0 10px #00FFFF44}
+.ht{font-size:11px;color:#00FFFF;text-shadow:0 0 6px #00FFFF;letter-spacing:1px}
+#hs{color:#FFE600;text-shadow:0 0 6px #FFE600}
+.pbtn{background:none;border:1px solid #00FFFF;color:#00FFFF;font-size:9px;padding:3px 7px;border-radius:3px;cursor:pointer;font-family:'Orbitron',monospace;margin-left:6px;box-shadow:0 0 6px #00FFFF44}
+#ctl{position:absolute;bottom:16px;width:100%;display:none;pointer-events:all;z-index:20}
+.clg{position:absolute;left:14px;bottom:0;display:flex;gap:6px}
+.crg{position:absolute;right:14px;bottom:0}
+.cb{width:72px;height:72px;background:rgba(0,0,0,.6);border:2px solid #00FFFF;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#00FFFF;box-shadow:0 0 12px #00FFFF66;user-select:none;-webkit-user-select:none;cursor:pointer;transition:background .1s}
+.cb:active,.cb.pr{background:rgba(0,255,255,.2);box-shadow:0 0 20px #00FFFF}
+</style>
+</head>
+<body>
+<div id="gw">
+<canvas id="c" width="390" height="600"></canvas>
+<div id="hud">
+  <span class="ht" id="hstage">STAGE 1/100</span>
+  <span class="ht" id="hs">SCORE: 0</span>
+  <span class="ht" style="display:flex;align-items:center">
+    <span id="hlives">❤❤❤</span>
+    <button class="pbtn" id="pauseBtn">II</button>
+  </span>
+</div>
+<div id="ctl">
+  <div class="clg"><div class="cb" id="bL">◄</div><div class="cb" id="bR">►</div></div>
+  <div class="crg"><div class="cb" id="bU">▲</div></div>
+</div>
+<div id="ol">
+  <!-- MENU -->
+  <div class="scr on" id="sMenu">
+    <div class="ttl" style="font-size:34px;letter-spacing:4px">BOUNCE CYBERPUNK</div>
+    <div class="sub">100 STAGES EDITION</div>
+    <button class="mb" id="btnStart">START GAME</button>
+    <button class="mb" id="btnSS">STAGE SELECT</button>
+    <button class="mb" id="btnSet">SETTINGS</button>
+  </div>
+  <!-- STAGE SELECT -->
+  <div class="scr" id="sSS" style="position:absolute">
+    <button class="xbtn" id="xSS">✕</button>
+    <div class="panel">
+      <h2>STAGE SELECT</h2>
+      <div class="sgrid" id="sgrid"></div>
+    </div>
+  </div>
+  <!-- SETTINGS -->
+  <div class="scr" id="sSet" style="position:absolute">
+    <button class="xbtn" id="xSet">✕</button>
+    <div class="panel">
+      <h2>SETTINGS</h2>
+      <div class="trow"><span>MUSIC</span><div class="tog" id="togM"></div></div>
+      <div class="trow"><span>SOUND FX</span><div class="tog" id="togS"></div></div>
+      <div class="trow" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <span>BALL COLOR</span>
+        <div class="crow" id="crow">
+          <div class="cdot" data-c="#00FFFF" style="background:#00FFFF"></div>
+          <div class="cdot" data-c="#FF006E" style="background:#FF006E"></div>
+          <div class="cdot" data-c="#FFE600" style="background:#FFE600"></div>
+          <div class="cdot" data-c="#39FF14" style="background:#39FF14"></div>
+          <div class="cdot" data-c="#FFFFFF" style="background:#FFFFFF"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- PAUSE -->
+  <div class="scr" id="sPause" style="position:absolute">
+    <div class="panel" style="width:270px;text-align:center">
+      <h2>PAUSED</h2>
+      <button class="mb" id="btnResume">RESUME</button>
+      <button class="mb" id="btnReset">RESTART STAGE</button>
+      <button class="mb pk" id="btnPMenu">MAIN MENU</button>
+    </div>
+  </div>
+  <!-- CLEAR -->
+  <div class="scr" id="sClear" style="position:absolute">
+    <div class="panel" style="width:300px;text-align:center">
+      <h2>STAGE CLEAR!</h2>
+      <div id="clStars" style="font-size:26px;margin:10px 0"></div>
+      <div id="clScore" style="color:#FFE600;font-size:12px;margin-bottom:18px;letter-spacing:2px"></div>
+      <button class="mb" id="btnNext">NEXT STAGE</button>
+      <button class="mb pk" style="margin-top:6px" id="btnCMenu">MAIN MENU</button>
+    </div>
+  </div>
+  <!-- GAME OVER -->
+  <div class="scr" id="sGO" style="position:absolute">
+    <div class="panel" style="width:290px;text-align:center">
+      <h2 style="color:#FF006E;text-shadow:0 0 10px #FF006E">GAME OVER</h2>
+      <div id="goScore" style="color:#FFE600;font-size:11px;margin:10px 0;letter-spacing:2px"></div>
+      <button class="mb" id="btnRetry">RETRY</button>
+      <button class="mb pk" id="btnGOMenu">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+// ══════════════════════════════════════════════════════
+// BOUNCE — 100 STAGE CYBERPUNK PLATFORMER
+// ══════════════════════════════════════════════════════
+
+// ── CONSTANTS & CONFIG ──
+const TILE=40,BALL_R=14,HUD_H=50;
+const WORLD_W=640,WORLD_H=480;
+const CANVAS_W=390,CANVAS_H=600;
+const PLAY_H=CANVAS_H-HUD_H; // 550
+const GRAVITY=700; // px/s²
+
+function zoneParams(stage){
+  if(stage<=20)  return{move:180,jump:670,mpSpeed:80};
+  if(stage<=40)  return{move:200,jump:670,mpSpeed:90};
+  if(stage<=60)  return{move:220,jump:670,mpSpeed:100};
+  if(stage<=80)  return{move:240,jump:670,mpSpeed:115};
+  return            {move:260,jump:670,mpSpeed:130};
+}
+
+// ── STAGE DATA (100 stages) ──
+// Each stage: 12 rows × 16 cols strings
+// G=solid platform  _=air  S=spike  R=ring  P=player  E=exit  W=wall  M=moving platform
+const STAGES=[
+// ════ STAGE 1 ════ Tutorial - flat
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '_____GGG________',
+ '___________R__E_',
+ 'GGGGG_R_GGGGGGGG',
+ '________________',
+ '_P____________R_',
+ 'GGGGGGGGGGGGGGGG',
+ 'GGGGGGGGGGGGGGGG',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 2 ════ Gaps
+['________________',
+ '________________',
+ '________________',
+ '________G_G_____',
+ '___R____________',
+ '__GGG_______R_E_',
+ '_________RGGGGGG',
+ 'GGG___GGGG______',
+ '____________R___',
+ '_P__________GGGG',
+ 'GGGG__GGGG______',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 3 ════ Spikes intro
+['________________',
+ '________________',
+ '____G_G_________',
+ '________________',
+ '_________G_G____',
+ '__R__R________E_',
+ '_GGG_G______GGGG',
+ '______GGG_R_____',
+ '__________G_____',
+ '_P_SS______R____',
+ 'GGGGGGGGGGGGGGGG',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 4 ════ Multi-level
+['________________',
+ '_______G_G______',
+ '________________',
+ '___GG___________',
+ '________R_GG____',
+ '________G_____E_',
+ '__R_____GGG__GGG',
+ '__G_R_______R___',
+ '_P__GGG_____G___',
+ 'GGG_____________',
+ '____SS__GGG_____',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 5 ════ _alls
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '___GG___________',
+ '____________E___',
+ '__GGG__GGG_GGGGG',
+ '__R_____________',
+ '_PG_GG___R_R____',
+ 'GGG______GGGG___',
+ '______SSS_______',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 6 ════ Moving platforms
+['________________',
+ '________________',
+ '________________',
+ '_______GG___GG__',
+ '________________',
+ '____M_______M___',
+ '______R____R____',
+ '____R_G___RG____',
+ 'GGG_GGGGG_GGGGG_',
+ '__SS____________',
+ '_P___R_______E__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 7 ════ Narrow corridors
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '_____GG__GGG____',
+ '________________',
+ '________________',
+ '____R______R____',
+ '__R_G______R____',
+ '__GGG____GGG____',
+ '_P___________E__',
+ '_GGGG____GGGGGG_'],
+// ════ STAGE 8 ════ Three floors
+['________________',
+ '________________',
+ '___GGG____GGG___',
+ '________________',
+ 'GGGR___SS____GGG',
+ '___R______RR____',
+ '___GGG___GGG____',
+ '________________',
+ 'GG_____S_____GG_',
+ '___R_______R_E__',
+ '_P_GGGGGGGGGGGGG',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 9 ════ _all maze
+['GGGG__________GG',
+ 'G______________G',
+ 'G______________G',
+ 'G______________G',
+ 'G______________G',
+ 'G______________G',
+ 'G_R____R_____R_G',
+ 'G________R_____G',
+ 'G__R____R____R_G',
+ 'G_GGG_______GGG_',
+ 'G_P___________EG',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 10 ════ Arena spike pits
+['________________',
+ '________________',
+ '__GGG_GGG_GGG___',
+ '________________',
+ '__R___________R_',
+ 'GGG__R__R__R__GG',
+ '___SSSS_SSSS____',
+ '___R________R___',
+ '___GGG______GGG_',
+ '______________E_',
+ '_P__GGGGGGGG____',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 11 ════ Checkerboard
+['________________',
+ '________________',
+ '________________',
+ '_G___G___G___G__',
+ '_GGGGGGGGGGGGG__',
+ '_R___R___R___R__',
+ 'RG__RG__RG__RG__',
+ 'G___G___G___G___',
+ 'GGGGGGGGGGGGG___',
+ '_S___S___S___S__',
+ '_P___________E__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 12 ════ Vertical climb
+['________________',
+ '_____GGG________',
+ '________________',
+ '________________',
+ '____R____GGG____',
+ '____G___________',
+ '____R___________',
+ '____GGGGR_______',
+ '________G_______',
+ '________R___R_E_',
+ '_P______GGGGGGG_',
+ 'GGGG____________'],
+// ════ STAGE 13 ════ Horizontal run
+['________________',
+ '________________',
+ 'G_G_G_G_G_G_G___',
+ '________________',
+ '________________',
+ 'R_R_R_R_R_R_R_R_',
+ 'S_S_S_S_S_S_S_G_',
+ '________________',
+ '________________',
+ 'R_R_R_R_R_R_R_R_',
+ 'P___________R__E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 14 ════ Center spike field
+['________________',
+ '________________',
+ '__GGG_______GG__',
+ '________________',
+ '__R_SSSSSSSS_R__',
+ '__GGG______GGGR_',
+ '__R_______R___G_',
+ 'GGG_SSSSSS_GGG__',
+ '___________R____',
+ '__R_GGG_GGG___E_',
+ '_P______________',
+ 'GGGGGG__________'],
+// ════ STAGE 15 ════ Gauntlet
+['________________',
+ '________________',
+ '________________',
+ '___G___G___G___G',
+ 'SSSGSSSGSSSGSSS_',
+ '___R___R___R___R',
+ '___G___G___G___G',
+ '________________',
+ 'R___R___R___R___',
+ 'G___G___G___G___',
+ 'P___________R__E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 16 ════ Floating islands
+['________________',
+ '________________',
+ '_____GGGGGGG____',
+ '________________',
+ '__R_____R_R_____',
+ '__GGG___GGG_____',
+ '________________',
+ 'SSSS_R_____SSSS_',
+ 'GGGG_GGG___GGGGG',
+ '____R_S_R_______',
+ '_P__GGGGGGG___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 17 ════ Zigzag descend
+['________________',
+ '___GGGG_________',
+ '________________',
+ '_______GGGGG____',
+ '__R_________R___',
+ '__G_________GGGG',
+ '_______RR_______',
+ '___GGGGGGGGG____',
+ '________________',
+ 'SSSS_R_____R_SSS',
+ '_P__GGGGGGGGG__E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 18 ════ Tunnel
+['GGGGGGGGGGGGGGGG',
+ 'G______________G',
+ 'G______________G',
+ 'G______________G',
+ 'GGGG___________G',
+ 'G_R__R__R__R___G',
+ 'G_R__R__R__R__RG',
+ 'G__SSS__SSS____G',
+ 'G______________G',
+ 'G_P__________E_G',
+ 'G______________G',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 19 ════ Moving platforms over spikes
+['________________',
+ '________________',
+ '____GG____GGG___',
+ '________________',
+ 'M_______________',
+ '___R______R_____',
+ '___G______M_____',
+ '________________',
+ 'SSSSSSSSSSSSSSSS',
+ 'R___R___R___R__E',
+ 'P_GGGGGGGGGGGGG_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 20 ════ Multi-room
+['________________',
+ '________________',
+ '___GGG_____GGG__',
+ '________________',
+ '___R_______R____',
+ '___R_______R____',
+ '___GGG___GGG____',
+ '___S_S___S_S____',
+ '________________',
+ '_____R_R________',
+ '_P___GGGGG____E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 21 ════ Spiral path
+['________________',
+ '________________',
+ '______________G_',
+ '__GGGGGGGGGGGGGG',
+ '______________R_',
+ 'R_R___________G_',
+ 'GGGGGGGGGGGGG___',
+ '____________R___',
+ '____________G___',
+ 'S_R_____R___G___',
+ 'P_GGGGGGGGGGG__E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 22 ════ Alternating platforms
+['________________',
+ '________________',
+ 'G_____________GG',
+ '________________',
+ '__GGG_______GGG_',
+ '_R__R_______RR__',
+ '_G__GGGGG_GGGG__',
+ '__R_____R_____R_',
+ 'SSSS____GGGSSSS_',
+ '____R_______R__E',
+ '_P__GGGGG_GGG___',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 23 ════ Ring central pit
+['GGGGGGGGGGGGGGGG',
+ 'G______________G',
+ 'G______________G',
+ 'G______________G',
+ 'GGGGG______GGGGG',
+ '_R__R______R__R_',
+ '____G__SS__G____',
+ 'GGGGG______GGGGG',
+ 'G__R_______R___G',
+ 'G______________G',
+ 'GP__________E__G',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 24 ════ Two-layer
+['GGGGGGGGGGGGGGGG',
+ 'G______________G',
+ 'G__GGG___GG____G',
+ '_______________G',
+ '___R__________RG',
+ '___GGG_____RGGG_',
+ 'SSSR_______G____',
+ '___GGG______GGG_',
+ '___R_________R__',
+ 'GGG___________G_',
+ '_P___________E__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 25 ════ _-shaped valley
+['________________',
+ '________________',
+ '_GGGGG_____GGGGG',
+ '________________',
+ '_____GGG_GGG____',
+ '_R_____R_R___R__',
+ '_____R_GGG_R____',
+ '_____SS___SS____',
+ '____R_______R___',
+ '___GGG_R_R_GGG__',
+ '_P_____R_R____E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 26 ════ Staircase
+['________________',
+ '____________GG_S',
+ '________________',
+ '________GG_G____',
+ '______R_______R_',
+ '____GGGG______G_',
+ '____R_____R_____',
+ '__GGGG____G_____',
+ '__R_____________',
+ 'GGGGS___S_R___E_',
+ 'P___GGGGGGGGGGG_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 27 ════ Dense top, spike bottom
+['________________',
+ 'GGGGGGGGGGGGGGGG',
+ '________________',
+ 'GGGGGGGGGGGGGGGG',
+ '_R_R_R_R_R_R_R__',
+ '_R_R_R_R_R_R_R__',
+ 'SSSSSSSSSSSSSSSS',
+ 'G_G_G_G_G_G_G_G_',
+ 'R___R___R___R___',
+ 'GGGGGGGGGGGGGGG_',
+ '_P__S_S_S_S___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 28 ════ Ceiling/floor spikes corridor
+['GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ '________________',
+ '________________',
+ '________________',
+ '_R__R__R__R__R__',
+ '_R__R__R__R__R__',
+ '________________',
+ 'SSSSSSSSSSSSSSSS',
+ '_P__________R_E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 29 ════ Island hopping
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '___G____G____G__',
+ '___G____G____G__',
+ '___R____R____R__',
+ '__RG____GR___GR_',
+ '__G______G____G_',
+ '________________',
+ '_P___R___R____E_',
+ 'SSSSGGGGSSSSGGGG'],
+// ════ STAGE 30 ════ Checkpoint recap
+['________________',
+ '________________',
+ '______GGGG_G_GG_',
+ '________________',
+ '__R___R_________',
+ '__GGG_SSSS__R___',
+ '____________G___',
+ 'GGGGGGGGGGG_____',
+ '________________',
+ 'R___R___R___R__E',
+ 'P_GGGGGGGGGGGGG_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 31 ════ Moving platforms over abyss
+['________________',
+ '________________',
+ '_____GG___GG____',
+ '________________',
+ '____M_______M___',
+ '____R_______R___',
+ 'GGG_G_______G_GG',
+ '___M______M_____',
+ '________________',
+ 'SS_R___R___R_SS_',
+ 'GG_GGG_GGG_GG__E',
+ '________________'],
+// ════ STAGE 32 ════ Tower climb
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '____R_____R_____',
+ '______R_________',
+ '______R_________',
+ '________________',
+ '________R___R___',
+ '____GGGGGGGGGGGG',
+ '_P____________E_',
+ 'GGGG____________'],
+// ════ STAGE 33 ════ Mirrored symmetric
+['________________',
+ '________________',
+ '___GG___GGG_____',
+ '________________',
+ 'GG_R___R_R___R_G',
+ '__RGGG_GGGRGGG__',
+ '__GSS_____SS____',
+ '__R_________R___',
+ '__GGG_____GGG___',
+ 'SSSS_R___R_SSSS_',
+ '_P__GGGGGGG___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 34 ════ Maze with dead ends
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '_______R________',
+ '___R___G____R___',
+ '__R____G____R___',
+ '___GG_RG__GG__R_',
+ '________________',
+ '________________',
+ '_P_R__________E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 35 ════ Precision floating
+['________________',
+ '________________',
+ '________________',
+ '______G_________',
+ '___R__G___R_____',
+ '___G__R___G_____',
+ 'GGG___G___G__GGG',
+ '___R______G_R___',
+ '___G__SS__G_G___',
+ 'SSS_______GGG_SS',
+ '_P_R_____R____E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 36 ════ Spike ceiling upper
+['GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ '__R___R___R_____',
+ '__GGG_GGG_GGG___',
+ '________________',
+ '__R___R___R___R_',
+ '__GGG_GGG_GGG_R_',
+ '________________',
+ '_SS_R_R_R_R_SS__',
+ '_P__GGGGGGG___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 37 ════ Cross shape
+['_______R________',
+ '_______G________',
+ '_______G________',
+ '_______G________',
+ '__GGGGGGGGGGG___',
+ '_______G_R______',
+ '__R____G________',
+ '__R__RRGRRRR_R__',
+ '__GGGS_G_SGGG___',
+ '_______G________',
+ '_P_R___G____R_E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 38 ════ Far-apart clusters
+['________________',
+ '_____GG___GG____',
+ '________________',
+ '________________',
+ '____R___M___R___',
+ '____R_______R___',
+ 'GGG_G_R___R_G_GG',
+ '______GGG_GGG___',
+ 'SSSS____________',
+ '__R____________R',
+ '_P_GGG______GGG_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 39 ════ Serpentine _-wall
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '________________',
+ '__RR____________',
+ '___GGGG__R______',
+ '___S_____R______',
+ '___GGGGG________',
+ '___R________R_E_',
+ '_P_GGGG____GGG__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 40 ════ Boss arena
+['________________',
+ '________________',
+ '_GGG_GGG_GGG_GG_',
+ '________________',
+ '_SSSS_____SSSS__',
+ '_R_R_R_R_R_R_R__',
+ '_R_________R____',
+ '_GGG_____GGG____',
+ '_S_S__M__S_S____',
+ '_R__R___R__R__R_',
+ '_P__GGGGGGG___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 41 ════ Narrow 2-tile platforms
+['________________',
+ '________________',
+ '___G____________',
+ '________________',
+ '_______G________',
+ '__R_______R_____',
+ '__G_______GG____',
+ '__R___R_________',
+ '__GG__G__SS_____',
+ '___R_____R__R__E',
+ '_P_GG_SSSGGG_GGG',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 42 ════ Inverted pyramid
+['________________',
+ '___G_GGG_GGG_G__',
+ '________________',
+ '________________',
+ '__RGGGGG_GGGGGR_',
+ '______R___R___R_',
+ '__RRSSSSSSS___G_',
+ '__GG_R_____R_RG_',
+ '___R__R___R___G_',
+ '___GGG_GGG_GGG__',
+ '_P__SS_____SS_E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 43 ════ Underground cavern
+['GGGGGGGGGGGGGGGG',
+ 'G______________G',
+ 'G______________G',
+ 'GGGGGGG__GGGGGGG',
+ '______R__R______',
+ '_R____G__G____R_',
+ 'GGG___G__G___GGG',
+ '___R__G__G__R___',
+ '___SS_G__G_SS___',
+ 'GGGGGGGGGGGGGGG_',
+ '_P_R__________EG',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 44 ════ Zigzag canyon
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '______R_________',
+ '__R___R___R_R_R_',
+ '________________',
+ '________________',
+ 'R___R_S_S_R___R_',
+ 'GGG_GGG_GGGG_GGG',
+ '_P__S_S___S__E__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 45 ════ Corner platforms
+['________________',
+ 'GGGGG___GGGGG___',
+ '________________',
+ '________________',
+ 'SSSSSSSSSSSSSSSS',
+ 'R__________R____',
+ '________________',
+ 'GGGGG___GGGGG___',
+ 'R___________R___',
+ '__GGG_R_R_GGG___',
+ '_P__GGGGGGG___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 46 ════ Moving over spike floor
+['________________',
+ '________________',
+ '___GGG__GGG_GGG_',
+ '________________',
+ 'M___________M___',
+ '___R____R____R__',
+ '__M_______M_____',
+ '________________',
+ 'SSSSSSSSSSSSSSSS',
+ '__R____R___R___E',
+ '_P_GGG_GGG_GGG__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 47 ════ Tall vertical
+['________________',
+ '__GGG_GGG_GGG_GG',
+ '________________',
+ '__R_R_R_R_R_R___',
+ '__GGG_GGG_GGG_R_',
+ '__R_R_R_R_R_R___',
+ '_SS_R_R_R_R_SS__',
+ '__GGG_GGG_GGG___',
+ '________________',
+ '_R___R___R___R_E',
+ '_P_GGGGGGGGGGG__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 48 ════ Horizontal gauntlet
+['GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ '________________',
+ '________________',
+ '_R__R__R__R__R__',
+ '_R__R__R__R__R__',
+ '________________',
+ '_R__R__R__R__R__',
+ 'SSSSSSSSSSSSSSSS',
+ '_P__R___________',
+ 'GGGGGGGGGGGGGGG_'],
+// ════ STAGE 49 ════ Split path
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '____GGGG___GGG__',
+ '__R_____R_______',
+ '________________',
+ '__R_R_R___RR__R_',
+ '__GGG_GGG_GGG___',
+ '__SS___________E',
+ '_P__GGGGGGGGGGG_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 50 ════ Midpoint boss
+['________________',
+ '_GGG_GGG_GGG_GGG',
+ '________________',
+ 'SSSS_______SSSSS',
+ '_R__R__R__R__R__',
+ '_R__R__R__R__R__',
+ '_GGG_GGG_GGG_GGG',
+ '________________',
+ 'SSSS_M_M_M_SSSSS',
+ '_R__R___R___R__E',
+ '_P__GGGGGGGGGGG_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 51 ════ Spike labyrinth
+['________________',
+ '_____S___S______',
+ '___GG_____GG____',
+ '________________',
+ '________________',
+ '__R__R___R__R___',
+ '__G__G___G__G___',
+ 'SSSSS_____SSSSS_',
+ '_R__M______M_R__',
+ '_G__________G___',
+ '_P__S____S___E__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 52 ════ All moving platforms
+['________________',
+ '________________',
+ '________________',
+ 'M_______________',
+ '___R____________',
+ '___M___R___R____',
+ '________________',
+ '______M_________',
+ '________________',
+ 'R___R___R___R__E',
+ '_M______________',
+ 'SSSSSSSSSSSSSSSS'],
+// ════ STAGE 53 ════ Three-floor dungeon
+['GGGGGGGGGGGGGGGG',
+ 'G______________G',
+ 'G______________G',
+ 'GGGGGGGGGGGGGGG_',
+ '___RR__RR__RR___',
+ '__RGGGRGGGRGGG__',
+ '_SS____________S',
+ '___R_R_R_R_R_R_E',
+ '___GGGGGGGGGGGGG',
+ '_SS____________S',
+ '_P_R_R_R_R_R_R__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 54 ════ Center tower
+['________________',
+ '____GGGGG_______',
+ '______G_________',
+ '__GGG_G_GGG_____',
+ '____R_G_R_R_____',
+ 'SSSSS_G_SSSSSSSS',
+ '__R___G___R_____',
+ '__R___G_R_R___R_',
+ '__GGG_G_GGGGGGG_',
+ '______G_________',
+ '_P_R__G_R_____E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 55 ════ _all platforms only
+['GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ '________________',
+ '________________',
+ '________________',
+ '_SSSSSSSSSSSSS__',
+ '__R__R__R__R__R_',
+ '__R__R__R__R__R_',
+ '________________',
+ '_P____________E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 56 ════ Alternating moving rows
+['________________',
+ 'M_______________',
+ '________________',
+ '___M____________',
+ '________________',
+ 'M_______________',
+ '________________',
+ '___M____________',
+ 'SSSSSSSSSSSSSSSS',
+ 'R_R_R_R_R_R_R_R_',
+ 'P__GGG_GGG_GGG_E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 57 ════ Narrow bridge
+['________________',
+ '________________',
+ '__GGGGGGGGGGGGG_',
+ '________________',
+ '____SSSSSSSSSSS_',
+ '__R_G_R_R_R_G___',
+ '____GGGGGGGGG___',
+ '____S_________S_',
+ '__R_____________',
+ '__GGGGGGGGGGGGG_',
+ '_P__S_S_S_S___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 58 ════ Concentric rings
+['________________',
+ '__R_R_R_R_R_R___',
+ '__GGGGGGGGGGG___',
+ '__G_R_____R_G___',
+ '__G_GGGGGGG_G___',
+ '__G_G_R_R_G_G___',
+ '__G_G_GGG_G_G___',
+ '__G_G_R_R_G_G___',
+ '__G_GGGSSSG_G___',
+ '__G_R___R_R_G_E_',
+ '_PG_GGGGGGG_G___',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 59 ════ Safe zones at top
+['________________',
+ 'GGGGGGGGGGGGGGGG',
+ '________________',
+ '_GGGGGGGGGGGGG__',
+ 'R_R_R_R_R_R_R_R_',
+ '_R_R_R_R_R_R_R__',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ '________________',
+ 'SSSSSSSSSSSSSSSS',
+ '_P_____________E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 60 ════ Three-quarters epic
+['________________',
+ 'GGGGGGGGGGGGGGGG',
+ '________________',
+ 'SSSS__SS__SS_SSS',
+ '_RRR_R_R_R_RRR_R',
+ '__GGG__GGG__GGG_',
+ '__SS___R________',
+ '__R_R_R_R_R_R_R_',
+ '__GGGGGGGGGGGGG_',
+ '__SS_SS__SS_SS__',
+ '_P____________E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 61 ════ Extreme zigzag
+['________________',
+ '___GG___________',
+ '________________',
+ '______GGGG______',
+ '__R_______R_____',
+ '__G_______GGGGG_',
+ 'M____R__________',
+ '_____G__M_______',
+ 'SS_R__R__R__R_SS',
+ '__GGGGGGGGGGG___',
+ '_P__SS___SS___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 62 ════ Double helix
+['R___________R___',
+ 'G_R_______R_G___',
+ 'G_G_R___R_G_G___',
+ 'G_G_G___G_G_G___',
+ 'G_G_G_G_G_G_G___',
+ 'G_G_G_S_G_G_G___',
+ 'G_G_G___G_G_G___',
+ 'G_G_G_R_G_G_G___',
+ 'G_G_GGGGG_G_G___',
+ 'G_G___________G_',
+ 'P_GGGGGGGGGGG_E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 63 ════ Four quadrants
+['GGGGGGG_GGGGGGGG',
+ 'G_R___G_G___R__G',
+ 'G_____G_G______G',
+ 'G_____G_G______G',
+ 'G_GGGGG_GGGGG__G',
+ 'GGGGGGG_GGGGGGGG',
+ 'G_R___G_G___R__G',
+ 'G_R___G_G___R__G',
+ 'G_R_SSG_GSSS___G',
+ 'G_GGGGG_GGGGG__G',
+ 'GP____G_G____R_G',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 64 ════ Ascending staircase over spikes
+['________________',
+ '________________',
+ '______________G_',
+ '_____________GG_',
+ '_________R____R_',
+ '_________GGGG_G_',
+ '______R_____R___',
+ '______GGGG__G___',
+ '___R____________',
+ '___GGGG_________',
+ '_P_S_S_S_S____E_',
+ 'SSSSSSSSSSSSSSSS'],
+// ════ STAGE 65 ════ Moving platform gauntlet
+['________________',
+ '________________',
+ 'GGG_GGGGGGGG_GGG',
+ '________________',
+ 'M_______________',
+ '___R______R_____',
+ '___M____________',
+ '________________',
+ 'SSSSSS____SSSSSS',
+ '_______R_R______',
+ '_P_R_________E__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 66 ════ Dense maze 40% walls
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '________________',
+ '_R___R_R_R___R__',
+ '__R_____________',
+ '__R_________RR__',
+ '______R___R_____',
+ '________________',
+ '_P_R__________E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 67 ════ Arena spike rain
+['SSSS_SSSS_SSSS__',
+ '________________',
+ '________________',
+ '_GGG_GGG_GGG_GGG',
+ '________________',
+ 'SSSS_SSSS_SSSS__',
+ '_R_R_R_R_R_R_R__',
+ '_R_R_R_R_R_R_R__',
+ '_GGG_GGG_GGG_GGG',
+ '________________',
+ '_P__SSSSSSS___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 68 ════ Right-side platforms
+['SSSSSSSSSSGGGGGG',
+ '__________G____G',
+ '_________GGGGG__',
+ '________________',
+ 'SSSSSSSSSSGGGGGG',
+ '________RRG___RG',
+ '________GGGGGGR_',
+ '______________G_',
+ 'SSSSSSSSSSGGGGGG',
+ '_________RG___RG',
+ '_P_______GGGGGGE',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 69 ════ Reverse staircase
+['_______________P',
+ '__GGG___________',
+ '________________',
+ '_____GGG________',
+ '_R______R_______',
+ '_G______GGGG____',
+ '____R_______R___',
+ '____G_______GGGG',
+ '___________R_SS_',
+ 'SSSS_R___R_GGG__',
+ '____GGGGGGG___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 70 ════ Expert finale
+['________________',
+ '________________',
+ '_GGGGGGGGGGGGGG_',
+ '________________',
+ 'SSSS_SSSSSSRSSSS',
+ '_R_RRR_R_R_R_R_R',
+ '____GGGM_MGGG___',
+ '________________',
+ 'SS_R_R_R_R_R_SS_',
+ '__GGGGGGGGGGG___',
+ '_P___SS___SS___E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 71 ════ Moving bridges spike floor
+['________________',
+ '________________',
+ '____GGG___GGG___',
+ '________________',
+ '____M_______M___',
+ '____R_______R___',
+ '____M_______M___',
+ '________________',
+ 'SSSSSSSSSSSSSSSS',
+ 'R_R_R_R_R_R_R__E',
+ 'P_GGGGGGGGGGGGG_',
+ 'SSSSSSSSSSSSSSSS'],
+// ════ STAGE 72 ════ Four-layer ascent
+['________________',
+ '_GGGGGGGGGGGGGG_',
+ '________________',
+ 'S_____________S_',
+ '_GGGGGGGGGGGGGG_',
+ '_R_R_R_R_R_R_R__',
+ 'SSRRRRRRRRRRRSS_',
+ '_GGGGGGGGGGGGGG_',
+ '________________',
+ 'SSS_R_R_R_R_SSS_',
+ '_P_GGGGGGGGG__E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 73 ════ _-wall complex maze
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '__R__________R__',
+ '___R_______R____',
+ '_____R___R______',
+ '________________',
+ '_R_____S_____R__',
+ '_GGG__GGG__GGG__',
+ '_P____________E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 74 ════ Spike sandwich
+['GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '_R_____R__R__R__',
+ '_GGG_GGG_GGG_GGG',
+ 'SSSSSSSSSSSSSSSS',
+ '_R__R__R__R__R__',
+ '_GGGRGGG_GGG_GGG',
+ 'SSSSSSSSSSSSSSSS',
+ '_R__R__R__R__R__',
+ '_GGG_GGG_GGG_GGG',
+ '_P__SSSS_SSSS_E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 75 ════ Quarter-century epic
+['________________',
+ 'GGGGGGGGGGGGGGGG',
+ '________________',
+ 'SS___________SS_',
+ 'R_GGGGGGGGGGG_RR',
+ '__R_R_R_R_R_R___',
+ 'SSSSSS___SSSSSSS',
+ '___R_RRRRR_R____',
+ '______G_G_______',
+ 'SS_R__G_G__R_SS_',
+ '_P_GGGGGGGGG__E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 76 ════ Precision 1-tile gaps
+['________________',
+ '________________',
+ '_G_G_G_G_G_G_G__',
+ '________________',
+ 'S_S_S_S_S_S_S_S_',
+ '_R_R_R_R_R_R_R__',
+ '_R_R_R_R_R_R_R__',
+ '_G_G_G_G_G_G_G__',
+ '________________',
+ 'S_R_R_R_R_R_R_S_',
+ '_P_G_G_G_G_G_GE_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 77 ════ Double maze
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '________________',
+ '__R_________R___',
+ '__R_________R___',
+ '___R_________R__',
+ '__________R_____',
+ '__R_______GGG___',
+ '_P____________E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 78 ════ All moving, spike floor+ceiling
+['GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ 'M_______________',
+ '________________',
+ '___M____________',
+ '________________',
+ '______M_________',
+ '________________',
+ 'SSSSSSSSSSSSSSSS',
+ '_P_R_R_R_R_R_R_E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 79 ════ Diagonal spike walls
+['________________',
+ '_S____________S_',
+ '__S__________S__',
+ '___S________S___',
+ '____S_G_G__S____',
+ '_____S__R_S_____',
+ '______SSSS______',
+ '____R__R___R____',
+ '____GGGG_GGG____',
+ '________________',
+ '_P_____________E',
+ '________________'],
+// ════ STAGE 80 ════ Master entry brutal
+['__R_R_R_R_R_R___',
+ 'GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ 'RGGGGGGGGGGGGGG_',
+ '_SSSSSSSSSSSSSS_',
+ '__RRRRRRRRRRR_R_',
+ '_RGGGGGGGGGGGR__',
+ '__SSSSSSSSSSS___',
+ '___R_R_R_R_R__E_',
+ '_P_GGGGGGGGG____',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 81 ════ Inverted dungeon style
+['GGGGGGGGGGGGGGGG',
+ '________________',
+ '_GGG_GGG_GGG_GG_',
+ '________________',
+ '_SSRRRRRRRRRSS__',
+ '_R_GGGGGGGGG_R__',
+ '________________',
+ '_SS_R_R_R_R_SS__',
+ '___GGGGGGGGG____',
+ '________________',
+ '_P__SS_SS_SS__E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 82 ════ Four spike pits
+['________________',
+ '________________',
+ '_GGG_GGG_GGG_GGG',
+ '_S_S_S_S_S_S_S_S',
+ '_R___R___R___R__',
+ '_R___R___R___R__',
+ '_GGG_GGG_GGG_GGG',
+ '_S_S_S_S_S_S_S_S',
+ '________________',
+ '_R___R___R___R__',
+ '_P___GGG_GGG__E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 83 ════ Spiral descent
+['_______________P',
+ 'GGGGGGGGGGGGGGGG',
+ '_______________G',
+ '_R_R_R_R_R_R_R_G',
+ 'RGGGGGGGGGGGGGGG',
+ '_GR_R_R_R_R_R_R_',
+ '_G_R_R_R_R_R_R__',
+ '_GGGGGGGGGGGGG__',
+ '____________G___',
+ '__R_R_R_R_R_G___',
+ '__GGGGGGGGG_G_E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 84 ════ Vertical corridor moving platforms
+['________________',
+ '________________',
+ '__GGG_GGG_GGG___',
+ '________________',
+ '__M_____________',
+ '__R_R_R_R_R_R___',
+ '____M___________',
+ '________________',
+ '__M_____________',
+ '__R_R_R_R_R_R__E',
+ '_P_GGG_GGG_GGG__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 85 ════ Concentric squares
+['GGGGGGGGGGGGGGGG',
+ 'G______________G',
+ 'G______________G',
+ 'G__GGGGGGGG____G',
+ 'G__G_RRRRR_G___G',
+ 'G_RGRGGGGGRGR__G',
+ 'G__G_G___G_G___G',
+ 'G__G_GSSSG_G___G',
+ 'G__G_GGGGG_G___G',
+ 'G__G_R___R_G___G',
+ 'GP_GGGGGGGGG__EG',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 86 ════ Extreme maze 60% walls
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '________________',
+ '__R___RRR___R___',
+ '__R_____________',
+ '__R________R_R__',
+ '______R__R______',
+ '________________',
+ '_P_R_R__R_R___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 87 ════ Only moving platforms
+['________________',
+ 'M_______________',
+ '________________',
+ '___M____________',
+ '________________',
+ '______M_________',
+ '________________',
+ '___M____________',
+ '________________',
+ 'M_______________',
+ '_P_R_R_R_R_R_R_E',
+ 'SSSSSSSSSSSSSSSS'],
+// ════ STAGE 88 ════ Spike wall gauntlet
+['SSSSSSSSSSSSSSSS',
+ 'S______________S',
+ 'S______________S',
+ 'S__SSSSSSSSSS__S',
+ 'S_R_R_R_R_R_R__S',
+ 'S_RGGGGGGGGGG_RS',
+ 'S_R____________S',
+ 'S__SSSSSSSSSS__S',
+ 'S______________S',
+ 'S_R_R_R_R_R_R_RS',
+ 'SP_____________E',
+ 'SSSSSSSSSSSSSSSS'],
+// ════ STAGE 89 ════ All mechanics combined
+['________________',
+ 'GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ 'M_______________',
+ 'R_RMR_R_R_R_R_R_',
+ '______M_________',
+ '___M____________',
+ 'M_______________',
+ 'SSSSSSSSSSSSSSSS',
+ '_R_R_R_R_R_R_R_E',
+ '_P_GGGGGGGGGGG__',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 90 ════ Master finale
+['________________',
+ 'GGGGGGGGGGGGGGGG',
+ '________________',
+ 'SSSS_SSSSSS_SSSS',
+ '_R_RRR_R_R_R_R_R',
+ '____GGGG__GGG___',
+ '____SS__SS_RSS__',
+ '____R_R__R_R_R__',
+ '____GGGGGGGGGGG_',
+ '____SS__SSSS_SS_',
+ '_P__R_R__R_R__RE',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 91 ════ Legendary entry
+['__R_R_R_R_R_R___',
+ 'GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ 'RGGGGGGGGGGGGGG_',
+ 'SSSSSSSSSSSSSSSS',
+ '__RRRRRRRRRRR_R_',
+ '_RGGGGGGGGGGGR__',
+ 'SSSSSSSSSSSSSSSS',
+ '___R_R_R_R_R__E_',
+ '_P_GGGGGGGGG____',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 92 ════ Moving spike floor concept
+['GGGGGGGGGGGGGGGG',
+ '________________',
+ 'R_R_R_R_R_R_R_R_',
+ 'GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ 'R_R_R_R_R_R_R_R_',
+ 'GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ 'R_R_R_R_R_R_R_R_',
+ 'GGGGGGGGGGGGGGGG',
+ '_P_SSSSSSSSSSS_E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 93 ════ Fractured 1-tile platforms
+['________________',
+ '________________',
+ '_G_G_G_G_G_G_G__',
+ '________________',
+ 'SRSRSRSRSRSRSRS_',
+ '_R_R_R_R_R_R_R__',
+ '_G_G_G_G_G_G_G__',
+ '________________',
+ 'S_S_S_S_S_S_S_S_',
+ '_R_R_R_R_R_R_R__',
+ '_P_G_G_G_G_G_GE_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 94 ════ Ring spiral death course
+['________________',
+ '_GGGGGGGGGGGGG__',
+ '________________',
+ 'SSSSSSSSSSS_G___',
+ '_RR_________G___',
+ '__GGGGGGGGGGG___',
+ '__G_________R___',
+ '__G_SSSSSSSSSSS_',
+ '__G_R___________',
+ '__GGGGGGGGGGGGG_',
+ '_P__R_R_R_R___E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 95 ════ Grand gauntlet
+['SSSS_SSSS_SSSS_S',
+ '________________',
+ 'G___G___G___G___',
+ '_SS__SS__SS__SS_',
+ 'R___R___R___R___',
+ 'G___G___G___G___',
+ 'RSS_RSS_RSS_RSS_',
+ 'R___R___R___R___',
+ 'G___G___G___G___',
+ 'SSSS_SSSS_SSSS__',
+ '_P_R_R_R_R_R__E_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 96 ════ Ultimate maze 70% walls
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '________________',
+ '__R_R_R_R_R___R_',
+ '________________',
+ '__R___R_R_____R_',
+ '________________',
+ '____R_____R___R_',
+ '_P_____________E',
+ '________________'],
+// ════ STAGE 97 ════ Sky islands no ground
+['________________',
+ '________________',
+ '________________',
+ '________________',
+ '___R___R___R___R',
+ 'R__GR__GR__GR__G',
+ 'G___G___G___G___',
+ 'R___R___R___R___',
+ 'G___G___G___G___',
+ '________________',
+ '_P_R_R_R_R_R_R_E',
+ 'SSSSSSSSSSSSSSSS'],
+// ════ STAGE 98 ════ Penultimate combined
+['GGGGGGGGGGGGGGGG',
+ 'SSSSSSSSSSSSSSSS',
+ '________________',
+ 'GGGGGGGGGGGGGGGG',
+ 'M_______________',
+ '___M__R_________',
+ 'R_R_R_M_R_R_R_R_',
+ '___M____________',
+ 'SSSSSSSSSSSSSSSS',
+ '_R_R_R_R_R_R_R__',
+ '_P_GGGGGGGGGGG_E',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 99 ════ Brutal precision
+['________________',
+ '_G_G_G_G_G_G_G__',
+ 'S_S_S_S_S_S_S_S_',
+ '_R_R_R_R_R_R_R__',
+ '_G_G_G_G_G_G_G__',
+ 'SRSRSRSRSRSRSRS_',
+ '_R_R_R_R_R_R_R__',
+ '_G_G_G_G_G_G_G__',
+ 'S_S_S_S_S_S_S_S_',
+ '_R_R_R_R_R_R_R__',
+ '_P_G_G_G_G_G_GE_',
+ 'GGGGGGGGGGGGGGGG'],
+// ════ STAGE 100 ════ THE FINAL STAGE — Grand Finale
+['________________',
+ '__R_R_R_R_R_R___',
+ '__GGGGGGGGGGGG__',
+ '________________',
+ '_SSSSSSSSSSSSS__',
+ '__R_R_R_R_R_R_R_',
+ '__GGG_GGG_GGG___',
+ '___SS__SS__SS___',
+ '________________',
+ '____R_R_R_R_R__E',
+ '_P__GGGGGGGGGGG_',
+ 'GGGGGGGGGGGGGGGG'],
+];
+
+// ── GAME STATE ──
+const G={
+  screen:'menu', stage:1, lives:3,
+  score:0, stageScore:0, deaths:0,
+  ballColor:'#00FFFF', musicOn:true, sfxOn:true,
+};
+
+// parsed level data
+let tiles=[], rings=[], spikes=[], movPlats=[];
+let playerStart={x:80,y:400}, exitPos={x:-1,y:-1};
+let mapW=16, mapH=12;
+let portalActive=false;
+let frameN=0;
+
+// ── LOCAL STORAGE HELPERS ──
+function lsGet(k,def){try{const v=localStorage.getItem(k);return v===null?def:v}catch{return def}}
+function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch{}}
+function getUnlocked(){try{return JSON.parse(lsGet('bounce_unlocked','[1]'))}catch{return[1]}}
+function setUnlocked(a){lsSet('bounce_unlocked',JSON.stringify(a))}
+function getCompleted(){try{return JSON.parse(lsGet('bounce_completed','[]'))}catch{return[]}}
+function setCompleted(a){lsSet('bounce_completed',JSON.stringify(a))}
+function getStars(){try{return JSON.parse(lsGet('bounce_stars','{}'))}catch{return{}}}
+function setStars(o){lsSet('bounce_stars',JSON.stringify(o))}
+
+function loadPrefs(){
+  G.musicOn=lsGet('bounce_music','true')==='true';
+  G.sfxOn=lsGet('bounce_sfx','true')==='true';
+  G.ballColor=lsGet('bounce_ball_color','#00FFFF');
+}
+function savePrefs(){
+  lsSet('bounce_music',G.musicOn);
+  lsSet('bounce_sfx',G.sfxOn);
+  lsSet('bounce_ball_color',G.ballColor);
+}
+
+// ── AUDIO ENGINE ──
+let actx=null;
+function getAC(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx}
+
+let musicPlaying=false, musicIdx=0, musicTimer=null;
+const MNOTES=[262,330,392,523,392,330,262,196];
+
+function startMusic(){
+  if(!G.musicOn||musicPlaying)return;
+  musicPlaying=true;
+  try{
+    const ctx=getAC();
+    if(ctx.state==='suspended')ctx.resume();
+    function tick(){
+      if(!musicPlaying)return;
+      const f=MNOTES[musicIdx%MNOTES.length]; musicIdx++;
+      const t=ctx.currentTime;
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.type='square';o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.08,t+0.01);
+      g.gain.linearRampToValueAtTime(0.08,t+0.12);
+      g.gain.linearRampToValueAtTime(0,t+0.15);
+      o.start(t);o.stop(t+0.16);
+    }
+    tick();
+    musicTimer=setInterval(tick,170);
+  }catch(e){}
+}
+function stopMusic(){
+  musicPlaying=false;
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+}
+
+function sfxSweep(f1,f2,type,dur,vol){
+  if(!G.sfxOn)return;
+  try{
+    const ctx=getAC();if(ctx.state==='suspended')ctx.resume();
+    const t=ctx.currentTime;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.linearRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+dur);
+    o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+function sfxTone(f,type,dur,vol,delay){
+  if(!G.sfxOn)return;
+  try{
+    const ctx=getAC();if(ctx.state==='suspended')ctx.resume();
+    const t=ctx.currentTime+(delay||0);
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type=type;o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+dur);
+    o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+const SFX={
+  jump:()=>sfxSweep(300,500,'sine',.1,.25),
+  collect:()=>sfxSweep(800,1200,'sine',.15,.35),
+  brick:()=>sfxTone(200,'square',.08,.2),
+  death:()=>sfxSweep(400,80,'sawtooth',.3,.4),
+  clear:()=>{[523,659,784,1047].forEach((n,i)=>sfxTone(n,'sine',.18,.3,i*.2));},
+  over:()=>{[392,330,262,196].forEach((n,i)=>sfxTone(n,'sawtooth',.22,.3,i*.25));},
+  portal:()=>{sfxSweep(600,1200,'sine',.25,.3);setTimeout(()=>sfxSweep(1200,600,'sine',.25,.25),260);}
+};
+
+// ── INPUT HANDLER ──
+const inp={left:false,right:false,jump:false};
+let jumpConsumed=true;
+
+document.addEventListener('keydown',e=>{
+  if(e.code==='ArrowLeft')inp.left=true;
+  if(e.code==='ArrowRight')inp.right=true;
+  if(e.code==='ArrowUp'||e.code==='Space'){
+    if(!inp.jump)jumpConsumed=false;
+    inp.jump=true;e.preventDefault();
+  }
+});
+document.addEventListener('keyup',e=>{
+  if(e.code==='ArrowLeft')inp.left=false;
+  if(e.code==='ArrowRight')inp.right=false;
+  if(e.code==='ArrowUp'||e.code==='Space')inp.jump=false;
+});
+function setupBtn(el,key){
+  const start=()=>{inp[key]=true;if(key==='jump')jumpConsumed=false;el.classList.add('pr')};
+  const end=()=>{inp[key]=false;el.classList.remove('pr')};
+  el.addEventListener('touchstart',e=>{e.preventDefault();start()},{passive:false});
+  el.addEventListener('touchend',e=>{e.preventDefault();end()},{passive:false});
+  el.addEventListener('touchcancel',end);
+  el.addEventListener('mousedown',start);
+  el.addEventListener('mouseup',end);
+  el.addEventListener('mouseleave',end);
+}
+setupBtn(document.getElementById('bL'),'left');
+setupBtn(document.getElementById('bR'),'right');
+setupBtn(document.getElementById('bU'),'jump');
+
+// ── STAGE PARSING ──
+function parseStage(idx){
+  const rows=STAGES[idx];
+  mapH=rows.length; mapW=rows[0].length;
+  tiles=[];rings=[];spikes=[];movPlats=[];
+  exitPos={x:-1,y:-1};
+  playerStart={x:TILE*1+TILE/2,y:TILE*8+TILE/2};
+  portalActive=false;
+
+  for(let r=0;r<mapH;r++){
+    tiles[r]=[];
+    for(let c=0;c<mapW;c++){
+      const ch=(rows[r][c])||'_';
+      tiles[r][c]=ch;
+      if(ch==='P'){
+        playerStart={x:c*TILE+TILE/2,y:r*TILE+TILE/2};
+        tiles[r][c]='_';
+      }else if(ch==='R'){
+        rings.push({x:c*TILE+TILE/2,y:r*TILE+TILE/2,collected:false,pulse:Math.random()*Math.PI*2});
+        tiles[r][c]='_';
+      }else if(ch==='S'){
+        spikes.push({x:c*TILE+TILE/2,y:r*TILE+TILE*.65,c,r});
+        // keep S in tiles for rendering
+      }else if(ch==='E'){
+        exitPos={x:c*TILE+TILE/2,y:r*TILE+TILE/2};
+        tiles[r][c]='_';
+      }else if(ch==='M'){
+        movPlats.push({ox:c*TILE,oy:r*TILE,x:c*TILE,y:r*TILE,t:0,dir:1});
+        tiles[r][c]='_';
+      }
+    }
+  }
+  if(rings.length===0)portalActive=true;
+}
+
+// ── BALL ──
+const ball={x:100,y:100,vx:0,vy:0,onGround:false,angle:0,inv:0};
+function resetBall(){
+  ball.x=playerStart.x; ball.y=playerStart.y;
+  ball.vx=0; ball.vy=0; ball.onGround=false;
+  ball.angle=0; ball.inv=90;
+}
+
+// ── CAMERA ──
+const cam={x:0};
+function updateCam(){
+  const tx=Math.max(0,Math.min(ball.x-CANVAS_W/2, WORLD_W-CANVAS_W));
+  cam.x+=(tx-cam.x)*.12;
+}
+
+// ── PHYSICS ENGINE ──
+function isSolid(c,r){
+  if(c<0||c>=mapW||r<0||r>=mapH)return false;
+  const t=tiles[r][c];
+  return t==='G'||t==='W';
+}
+
+function physUpdate(dt){
+  const zp=zoneParams(G.stage);
+
+  // Gravity
+  ball.vy+=GRAVITY*dt;
+
+  // Input
+  if(inp.left&&!inp.right) ball.vx=-zp.move;
+  else if(inp.right&&!inp.left) ball.vx=zp.move;
+  else ball.vx*=Math.pow(.85,60*dt);
+
+  // Jump
+  if(!jumpConsumed&&inp.jump&&ball.onGround){
+    ball.vy=-zp.jump; ball.onGround=false;
+    jumpConsumed=true; SFX.jump();
+  }
+  if(!inp.jump)jumpConsumed=false;
+
+  // Integrate X
+  ball.x+=ball.vx*dt;
+  // World bounds X
+  if(ball.x<BALL_R){ball.x=BALL_R;ball.vx=0;}
+  if(ball.x>WORLD_W-BALL_R){ball.x=WORLD_W-BALL_R;ball.vx=0;}
+  // Tile collision X
+  resolveX();
+
+  // Integrate Y
+  ball.onGround=false;
+  ball.y+=ball.vy*dt;
+  // World bounds Y
+  if(ball.y<BALL_R){ball.y=BALL_R;ball.vy=0;}
+  if(ball.y>WORLD_H+40){triggerDeath();return;}
+  // Tile collision Y
+  resolveY();
+
+  // Moving platforms
+  const zspd=zp.mpSpeed;
+  for(const mp of movPlats){
+    mp.t+=zspd*dt;
+    mp.x=mp.ox+Math.sin(mp.t/30)*80;
+    // Check if ball on platform
+    const pw=TILE*2,ph=TILE;
+    if(ball.x+BALL_R-4>mp.x&&ball.x-BALL_R+4<mp.x+pw){
+      const bBot=ball.y+BALL_R;
+      const mTop=mp.y;
+      if(bBot>=mTop-2&&bBot<=mTop+Math.abs(ball.vy)*dt+10&&ball.vy>=0){
+        ball.y=mTop-BALL_R;ball.vy=0;ball.onGround=true;
+        // Move with platform
+        const prevX=mp.ox+Math.sin((mp.t-zspd*dt)/30)*80;
+        ball.x+=(mp.x-prevX);
+      }
+    }
+  }
+
+  ball.angle+=ball.vx*dt/BALL_R;
+  if(ball.inv>0)ball.inv--;
+}
+
+function resolveX(){
+  const tL=Math.floor((ball.y-BALL_R+3)/TILE);
+  const tB=Math.floor((ball.y+BALL_R-3)/TILE);
+  if(ball.vx>=0){
+    const col=Math.floor((ball.x+BALL_R)/TILE);
+    for(let r=tL;r<=tB;r++){if(isSolid(col,r)){ball.x=col*TILE-BALL_R;ball.vx=0;break;}}
+  } else {
+    const col=Math.floor((ball.x-BALL_R)/TILE);
+    for(let r=tL;r<=tB;r++){if(isSolid(col,r)){ball.x=(col+1)*TILE+BALL_R;ball.vx=0;break;}}
+  }
+}
+function resolveY(){
+  const lC=Math.floor((ball.x-BALL_R+3)/TILE);
+  const rC=Math.floor((ball.x+BALL_R-3)/TILE);
+  if(ball.vy>=0){
+    const row=Math.floor((ball.y+BALL_R)/TILE);
+    for(let c=lC;c<=rC;c++){
+      if(isSolid(c,row)){ball.y=row*TILE-BALL_R;ball.vy=0;ball.onGround=true;break;}
+    }
+  } else {
+    const row=Math.floor((ball.y-BALL_R)/TILE);
+    for(let c=lC;c<=rC;c++){
+      if(isSolid(c,row)){ball.y=(row+1)*TILE+BALL_R;ball.vy=0;break;}
+    }
+  }
+}
+
+// ── COLLECTIBLE & HAZARD LOGIC ──
+function checkCollisions(){
+  if(ball.inv>0)return;
+
+  // Spikes
+  for(const s of spikes){
+    const dx=ball.x-s.x, dy=ball.y-s.y;
+    if(Math.sqrt(dx*dx+dy*dy)<BALL_R+12){triggerDeath();return;}
+  }
+
+  // Rings
+  for(const r of rings){
+    if(r.collected)continue;
+    const dx=ball.x-r.x, dy=ball.y-r.y;
+    if(Math.sqrt(dx*dx+dy*dy)<BALL_R+14){
+      r.collected=true;
+      G.score+=100; G.stageScore+=100;
+      SFX.collect(); updateHUD();
+      const allDone=rings.every(r=>r.collected);
+      if(allDone&&!portalActive){portalActive=true;SFX.portal();}
+    }
+  }
+
+  // Exit
+  if(portalActive&&exitPos.x>=0){
+    const dx=ball.x-exitPos.x, dy=ball.y-exitPos.y;
+    if(Math.sqrt(dx*dx+dy*dy)<BALL_R+20)stageClear();
+  }
+}
+
+let deathLock=false;
+function triggerDeath(){
+  if(deathLock||ball.inv>0)return;
+  deathLock=true;
+  SFX.death(); G.lives--; G.deaths++;
+  updateHUD();
+  if(G.lives<=0){
+    G.lives=0; G.screen='gameover'; updateHUD();
+    setTimeout(()=>{
+      SFX.over(); stopMusic();
+      document.getElementById('goScore').textContent='FINAL SCORE: '+G.score;
+      showScr('sGO');
+    },500);
+  } else {
+    ball.inv=120; resetBall();
+    deathLock=false;
+  }
+}
+
+function stageClear(){
+  if(G.screen!=='game')return;
+  G.screen='clear';
+  // Stars
+  let stars=G.deaths===0?'★★★':G.deaths===1?'★★☆':'★☆☆';
+  // Unlock next
+  const ul=getUnlocked(), cp=getCompleted(), st=getStars();
+  if(!cp.includes(G.stage))cp.push(G.stage);
+  if(G.stage<100&&!ul.includes(G.stage+1))ul.push(G.stage+1);
+  st[G.stage]=G.deaths===0?3:G.deaths===1?2:1;
+  const best=parseInt(lsGet('bounce_high_score','0'));
+  if(G.score>best)lsSet('bounce_high_score',G.score);
+  setUnlocked(ul);setCompleted(cp);setStars(st);
+  // Bonus
+  if(G.deaths===0)G.score+=500;
+  else if(G.deaths===1)G.score+=200;
+  SFX.clear(); stopMusic();
+  document.getElementById('clStars').textContent=stars;
+  document.getElementById('clScore').textContent='SCORE: '+G.score;
+  const nb=document.getElementById('btnNext');
+  nb.textContent=G.stage>=100?'YOU WIN! 🎉':'NEXT STAGE';
+  nb.disabled=G.stage>=100;
+  setTimeout(()=>showScr('sClear'),300);
+}
+
+// ── RENDERER ──
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+
+function drawGame(){
+  // Background — always drawn
+  ctx.fillStyle='#0a0a0f';
+  ctx.fillRect(0,0,CANVAS_W,CANVAS_H);
+  // Guard: tiles not loaded yet (menu state)
+  if(!tiles.length)return;
+  // Play-area background
+  ctx.fillRect(0,HUD_H,CANVAS_W,CANVAS_H-HUD_H);
+  // Scanlines
+  for(let y=HUD_H;y<CANVAS_H;y+=4){ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,y,CANVAS_W,2);}
+  // Grid
+  ctx.strokeStyle='#0d1117';ctx.lineWidth=.5;
+  const ox=cam.x%TILE;
+  for(let x=-ox;x<CANVAS_W;x+=TILE){ctx.beginPath();ctx.moveTo(x,HUD_H);ctx.lineTo(x,CANVAS_H);ctx.stroke();}
+  for(let y=HUD_H+(TILE-(cam.x%TILE>0?0:0));y<CANVAS_H;y+=TILE){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(CANVAS_W,y);ctx.stroke();}
+
+  ctx.save();
+  ctx.translate(-cam.x, HUD_H);
+
+  // Tiles
+  const cS=Math.max(0,Math.floor(cam.x/TILE)-1);
+  const cE=Math.min(mapW,Math.ceil((cam.x+CANVAS_W)/TILE)+1);
+  for(let r=0;r<mapH;r++){
+    for(let c=cS;c<cE;c++){
+      const ch=tiles[r][c];
+      const tx=c*TILE, ty=r*TILE;
+      if(ch==='G'){
+        ctx.shadowBlur=6;ctx.shadowColor='#00FFFF';
+        ctx.fillStyle='#1a0533';ctx.fillRect(tx,ty,TILE,TILE);
+        ctx.shadowBlur=0;
+        ctx.strokeStyle='#00FFFF';ctx.lineWidth=2;
+        ctx.strokeRect(tx+1,ty+1,TILE-2,TILE-2);
+        ctx.fillStyle='#0d0020';ctx.fillRect(tx+4,ty+4,TILE-8,TILE-8);
+      } else if(ch==='W'){
+        ctx.shadowBlur=6;ctx.shadowColor='#FF006E';
+        ctx.fillStyle='#0d0020';ctx.fillRect(tx,ty,TILE,TILE);
+        ctx.shadowBlur=0;
+        ctx.strokeStyle='#FF006E';ctx.lineWidth=2;
+        ctx.strokeRect(tx+1,ty+1,TILE-2,TILE-2);
+      } else if(ch==='S'){
+        ctx.shadowBlur=10;ctx.shadowColor='#FF006E';
+        ctx.fillStyle='#FF006E';
+        ctx.beginPath();
+        ctx.moveTo(tx+TILE/2,ty+4);
+        ctx.lineTo(tx+TILE-4,ty+TILE-2);
+        ctx.lineTo(tx+4,ty+TILE-2);
+        ctx.closePath();ctx.fill();
+        ctx.shadowBlur=0;
+      }
+    }
+  }
+
+  // Moving platforms
+  for(const mp of movPlats){
+    ctx.shadowBlur=8;ctx.shadowColor='#39FF14';
+    ctx.fillStyle='#0a1a0a';ctx.fillRect(mp.x,mp.y,TILE*2,TILE);
+    ctx.shadowBlur=0;
+    ctx.strokeStyle='#39FF14';ctx.lineWidth=2;
+    ctx.strokeRect(mp.x+1,mp.y+1,TILE*2-2,TILE-2);
+    ctx.fillStyle='#031003';ctx.fillRect(mp.x+4,mp.y+4,TILE*2-8,TILE-8);
+  }
+
+  // Rings
+  for(const r of rings){
+    if(r.collected)continue;
+    r.pulse+=.08;
+    const sc=1+Math.sin(r.pulse)*.12;
+    const gl=7+Math.sin(r.pulse)*4;
+    ctx.save();ctx.translate(r.x,r.y);ctx.scale(sc,sc);
+    ctx.shadowBlur=gl;ctx.shadowColor='#FFE600';
+    ctx.strokeStyle='#FFE600';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='rgba(255,230,0,.18)';ctx.fill();
+    ctx.shadowBlur=0;ctx.restore();
+  }
+
+  // Exit portal
+  if(portalActive&&exitPos.x>=0){
+    const t=frameN*.06;
+    ctx.save();ctx.translate(exitPos.x,exitPos.y);
+    for(let i=0;i<4;i++){
+      const s=10+i*4+Math.sin(t+i*1.2)*3;
+      ctx.shadowBlur=12+i*4;ctx.shadowColor='#00FFFF';
+      ctx.strokeStyle=`rgba(0,255,255,${.6-i*.12})`;
+      ctx.lineWidth=2.5-i*.4;
+      ctx.beginPath();ctx.arc(0,0,s,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.shadowBlur=20;ctx.shadowColor='#00FFFF';
+    ctx.fillStyle='rgba(0,255,255,.28)';
+    ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.restore();
+  } else if(!portalActive&&exitPos.x>=0){
+    ctx.save();ctx.translate(exitPos.x,exitPos.y);
+    ctx.strokeStyle='rgba(0,255,255,.18)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
+
+  // Ball
+  const blink=ball.inv>0&&Math.floor(ball.inv/6)%2===0;
+  if(!blink){
+    ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(ball.angle);
+    ctx.shadowBlur=14;ctx.shadowColor=G.ballColor;
+    ctx.fillStyle=G.ballColor;
+    ctx.beginPath();ctx.arc(0,0,BALL_R,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,255,255,.3)';
+    ctx.beginPath();ctx.arc(-4,-4,5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-BALL_R+2,0);ctx.lineTo(BALL_R-2,0);ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  // Ring counter (bottom)
+  const total=rings.length, got=rings.filter(r=>r.collected).length;
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,CANVAS_H-28,110,28);
+  ctx.shadowBlur=6;ctx.shadowColor='#FFE600';
+  ctx.fillStyle='#FFE600';ctx.font='bold 11px Orbitron,monospace';
+  ctx.fillText(`◎ ${got}/${total}`,8,CANVAS_H-9);
+  ctx.shadowBlur=0;
+}
+
+// ── HUD ──
+function updateHUD(){
+  document.getElementById('hstage').textContent=`STAGE ${G.stage}/100`;
+  document.getElementById('hs').textContent=`SCORE: ${G.score}`;
+  document.getElementById('hlives').textContent='❤'.repeat(Math.max(0,G.lives))+'♡'.repeat(Math.max(0,3-G.lives));
+}
+
+// ── SCREEN MANAGEMENT ──
+function showScr(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  if(id)document.getElementById(id).classList.add('on');
+  const inGame=!id;
+  document.getElementById('hud').style.display=inGame?'flex':'none';
+  document.getElementById('ctl').style.display=inGame?'block':'none';
+  if(inGame)G.screen='game';
+}
+
+// ── STAGE LAUNCH ──
+function launchStage(n,resetScore){
+  try{getAC().resume();}catch(e){}
+  G.stage=n; G.lives=3; G.deaths=0; G.stageScore=0;
+  if(resetScore)G.score=0;
+  deathLock=false;
+  parseStage(n-1);
+  resetBall();
+  updateCam();
+  updateHUD();
+  showScr(null);
+  startMusic();
+}
+
+// ── STAGE SELECT BUILD ──
+function buildSG(){
+  const grid=document.getElementById('sgrid');
+  grid.innerHTML='';
+  const ul=getUnlocked(), cp=getCompleted();
+  for(let i=1;i<=100;i++){
+    const cell=document.createElement('div');
+    cell.className='sc';
+    cell.textContent=i;
+    if(cp.includes(i)){
+      cell.classList.add('cp');
+      cell.addEventListener('click',()=>launchStage(i,false));
+    } else if(ul.includes(i)){
+      cell.classList.add('ul');
+      cell.addEventListener('click',()=>launchStage(i,false));
+    } else {
+      cell.textContent='🔒';
+      cell.style.fontSize='8px';
+    }
+    grid.appendChild(cell);
+  }
+}
+
+// ── SETTINGS UI ──
+function refreshSettings(){
+  document.getElementById('togM').className='tog'+(G.musicOn?' on':'');
+  document.getElementById('togS').className='tog'+(G.sfxOn?' on':'');
+  document.querySelectorAll('.cdot').forEach(d=>{
+    d.classList.toggle('sel',d.dataset.c===G.ballColor);
+  });
+}
+
+// ── GAME LOOP ──
+let lastTs=0, gameRunning=false;
+function loop(ts){
+  if(!gameRunning)return;
+  const dt=Math.min((ts-lastTs)/1000,.05);
+  lastTs=ts; frameN++;
+  if(G.screen==='game'){
+    physUpdate(dt);
+    updateCam();
+    checkCollisions();
+  }
+  drawGame();
+  requestAnimationFrame(loop);
+}
+
+// ── INIT ──
+function init(){
+  loadPrefs();
+  let ul=getUnlocked();
+  if(!ul.includes(1)){ul=[1];setUnlocked(ul);}
+
+  // Draw static bg behind menu
+  const c2=document.getElementById('c').getContext('2d');
+  c2.fillStyle='#0a0a0f';c2.fillRect(0,0,CANVAS_W,CANVAS_H);
+
+  // Menu buttons
+  document.getElementById('btnStart').addEventListener('click',()=>launchStage(1,true));
+  document.getElementById('btnSS').addEventListener('click',()=>{buildSG();showScr('sSS');});
+  document.getElementById('btnSet').addEventListener('click',()=>{refreshSettings();showScr('sSet');});
+  document.getElementById('xSS').addEventListener('click',()=>showScr('sMenu'));
+  document.getElementById('xSet').addEventListener('click',()=>showScr('sMenu'));
+
+  // Toggles
+  document.getElementById('togM').addEventListener('click',()=>{
+    G.musicOn=!G.musicOn;savePrefs();refreshSettings();
+    if(G.musicOn)startMusic();else stopMusic();
+  });
+  document.getElementById('togS').addEventListener('click',()=>{G.sfxOn=!G.sfxOn;savePrefs();refreshSettings();});
+
+  // Color dots
+  document.querySelectorAll('.cdot').forEach(d=>{
+    d.addEventListener('click',()=>{G.ballColor=d.dataset.c;savePrefs();refreshSettings();});
+  });
+
+  // Pause
+  document.getElementById('pauseBtn').addEventListener('click',()=>{
+    if(G.screen==='game'){G.screen='pause';showScr('sPause');stopMusic();}
+  });
+  document.getElementById('btnResume').addEventListener('click',()=>{showScr(null);G.screen='game';startMusic();});
+  document.getElementById('btnReset').addEventListener('click',()=>{deathLock=false;parseStage(G.stage-1);resetBall();updateCam();updateHUD();portalActive=rings.length===0;showScr(null);G.screen='game';startMusic();});
+  document.getElementById('btnPMenu').addEventListener('click',()=>{stopMusic();showScr('sMenu');G.screen='menu';});
+
+  // Stage clear
+  document.getElementById('btnNext').addEventListener('click',()=>{
+    if(G.stage>=100){showScr('sMenu');return;}
+    deathLock=false;
+    G.stage++;G.stageScore=0;G.deaths=0;
+    parseStage(G.stage-1);resetBall();updateCam();updateHUD();
+    showScr(null);G.screen='game';startMusic();
+  });
+  document.getElementById('btnCMenu').addEventListener('click',()=>{stopMusic();showScr('sMenu');G.screen='menu';});
+
+  // Game over
+  document.getElementById('btnRetry').addEventListener('click',()=>{deathLock=false;launchStage(G.stage,false);});
+  document.getElementById('btnGOMenu').addEventListener('click',()=>{stopMusic();showScr('sMenu');G.screen='menu';});
+
+  // Start loop
+  gameRunning=true;
+  requestAnimationFrame(ts=>{lastTs=ts;loop(ts);});
+}
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
